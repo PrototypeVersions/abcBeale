@@ -69,7 +69,7 @@ On 7 Dec 2026 Levent Alpöge announced, with an unnamed collaborator and Claude,
 
   `c ≤ K_n · rad(abc)^(1 + 1/(n+1))`, with `K_n = 2^2^2^(12n+90)`.
 
-Taking `n = 11` in Section 2 gives (`bound_of_ABCAlpoge`):
+(`ABCAlpoge` in `Defs.lean` transcribes this inequality from published descriptions of the file, e.g. M. Rubinstein's page linked below. The archive itself could not be downloaded from the build environment.) Taking `n = 11` in Section 2 gives (`bound_of_ABCAlpoge`):
 
   **every Beal counterexample has `C^z ≤ (2^2^2^222)^144`.**
 
