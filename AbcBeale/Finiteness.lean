@@ -105,6 +105,7 @@ theorem ABC_of_ABCReal (h : ABCReal) : ABC := by
     have e : (1 + 1 / ((n : ℝ) + 1)) * (((n + 1 : ℕ)) : ℝ) = (((n + 2 : ℕ)) : ℝ) := by
       push_cast
       field_simp
+      ring
     rw [e, Real.rpow_natCast]
   rw [mul_pow, h4] at h3
   exact_mod_cast h3
