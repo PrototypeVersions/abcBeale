@@ -84,8 +84,7 @@ theorem bound_of_ABCAt {K A B C x y z : ℕ} (habc : ABCAt 11 K)
     rw [← pow_mul]
     exact hcd.trans (Nat.pow_le_pow_right hK hd144)
   by_contra hlt
-  push_neg at hlt
-  exact absurd hcd' (not_le.mpr (Nat.pow_lt_pow_left hlt hd0.ne'))
+  exact absurd hcd' (not_le.mpr (Nat.pow_lt_pow_left (not_le.mp hlt) hd0.ne'))
 
 /-- The textbook abc conjecture (real `ε`, real constant) implies the `ℕ` form `ABC`. -/
 theorem ABC_of_ABCReal (h : ABCReal) : ABC := by
@@ -106,7 +105,6 @@ theorem ABC_of_ABCReal (h : ABCReal) : ABC := by
     have e : (1 + 1 / ((n : ℝ) + 1)) * (((n + 1 : ℕ)) : ℝ) = (((n + 2 : ℕ)) : ℝ) := by
       push_cast
       field_simp
-      try ring
     rw [e, Real.rpow_natCast]
   rw [mul_pow, h4] at h3
   exact_mod_cast h3
@@ -128,8 +126,7 @@ theorem finite_values_of_ABC (habc : ABC) :
     ?_
   rintro t ⟨A, B, C, x, y, z, h, rfl⟩
   obtain ⟨h1, h2, h3⟩ := hM A B C x y z h
-  simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio, Finset.mem_coe,
-    Finset.mem_product, Finset.mem_range]
+  simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio]
   exact ⟨by omega, by omega, by omega⟩
 
 /-- **abc ⇒ finitely many Beal counterexamples (as 6-tuples), for bases `A, B ≥ 2`.**
@@ -159,8 +156,7 @@ theorem finite_counterexamples_of_ABC (habc : ABC) :
   have hxA : x < A ^ x := Nat.lt_pow_self (by omega)
   have hyB : y < B ^ y := Nat.lt_pow_self (by omega)
   have hzC : z < C ^ z := Nat.lt_pow_self (by omega)
-  simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio, Finset.mem_coe,
-    Finset.mem_product, Finset.mem_range]
+  simp only [Finset.coe_product, Finset.coe_range, Set.mem_prod, Set.mem_Iio]
   exact ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
 
 /-- **Headline theorem.** The (textbook) abc conjecture implies that there are only

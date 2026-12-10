@@ -23,8 +23,8 @@ theorem sig_gt_of_ABCUniform {p q A B C x y z : ℕ} (habc : ABCUniform p q)
     q * (x * y * z) < p * (x * y + y * z + z * x) := by
   have hcop : Nat.Coprime (A ^ x) (B ^ y) := Nat.Coprime.pow x y h.coprime
   obtain ⟨hA, hB, hC, hx, hy, hz, heq, -⟩ := h
-  by_contra hsig
-  push_neg at hsig
+  by_contra hsig'
+  have hsig := not_lt.mp hsig'
   have h1 := habc (A ^ x) (B ^ y) (C ^ z) (pow_pos hA x) (pow_pos hB y) heq hcop
   have hrad : rad (A ^ x * B ^ y * C ^ z) ≤ A * B * C := by
     rw [rad_pow_mul_pow_mul_pow hA.ne' hB.ne' hC.ne' (by omega) (by omega) (by omega)]
