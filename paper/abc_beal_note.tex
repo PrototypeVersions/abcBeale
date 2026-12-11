@@ -26,7 +26,7 @@
 \begin{document}
 
 \begin{abstract}
-Beal's conjecture asserts that $A^x+B^y=C^z$ has no solutions in coprime positive integers with $x,y,z\ge 3$. It is well known that the abc conjecture implies there are at most finitely many. We make this quantitative and locate exactly what is missing for the full implication. If $c\le K\rad(abc)^{13/12}$ for all coprime $a+b=c$, every counterexample has $C^z\le K^{144}$; under the explicit constant in a recently announced, not yet verified, statement of abc this becomes $C^z\le (2^{2^{2^{222}}})^{144}$. A uniform inequality $c<\rad(abc)^2$ would settle every signature with $1/x+1/y+1/z\le 1/2$, but no uniform exponent $\le 13/8$ is true. Using published classifications of small signatures and an exhaustive search over $5.7\times10^{9}$ base pairs, every counterexample satisfies $C^z>2^{14}\rad(ABC)^{5/4}$, and a counterexample with two cube terms yields a second abc triple of quality above $1.999999991$. We observe that abc is unchanged when any finite set of triples is exempted, so a proof of the full implication must use the arithmetic of a counterexample beyond its own abc triple, and we record that the polynomial analogue holds outright by the Mason--Stothers theorem. The core arguments are formalized in Lean~4 with Mathlib.
+Beal's conjecture asserts that $A^x+B^y=C^z$ has no solutions in coprime positive integers with $x,y,z\ge 3$. It is well known that the abc conjecture implies there are at most finitely many. We make this quantitative and locate exactly what is missing for the full implication. If $c\le K\rad(abc)^{13/12}$ for all coprime $a+b=c$, every counterexample has $C^z\le K^{144}$; under the explicit constants in a recently announced, not yet verified, statement of abc this becomes an explicit bound, a tower of three exponentials. A uniform inequality $c<\rad(abc)^2$ would settle every signature with $1/x+1/y+1/z\le 1/2$, but no uniform exponent $\le 13/8$ is true. Using published classifications of small signatures and an exhaustive search over $5.7\times10^{9}$ base pairs, every counterexample satisfies $C^z>2^{14}\rad(ABC)^{5/4}$, and a counterexample with two cube terms yields a second abc triple of quality above $1.999999991$. We observe that abc is unchanged when any finite set of triples is exempted, so a proof of the full implication must use the arithmetic of a counterexample beyond its own abc triple, and we record that the polynomial analogue holds outright by the Mason--Stothers theorem. The core arguments are formalized in Lean~4 with Mathlib.
 \end{abstract}
 
 \maketitle
@@ -69,7 +69,7 @@ A prime dividing two of $A^x,B^y,C^z$ divides the third by \eqref{eq:beal}, henc
 \end{proof}
 
 \begin{lemma}\label{lem:rad}
-$R\le ABC<H^{s}$. Equivalently, the triple $(a,b,c)$ has quality $q>1/s$.
+$R\le ABC<H^{s}$. In particular, the triple $(a,b,c)$ has quality $q>1/s$.
 \end{lemma}
 
 \begin{proof}
@@ -106,12 +106,12 @@ H\le K R^{13/12}<K H^{13s/12}\le K H^{143/144},
 so $H^{1/144}<K$. The exponent bound follows from Lemma~\ref{lem:units}, since $2^z\le C^z=H$, and similarly for $x$ and $y$.
 \end{proof}
 
-\begin{corollary}[\cite{DG,Mauldin}]\label{cor:finite}
+\begin{corollary}[{\cite[\S5.2]{DG}}, \cite{Mauldin}]\label{cor:finite}
 The abc conjecture implies that there are only finitely many primitive Beal solutions.
 \end{corollary}
 
 \begin{remark}
-Any $\varepsilon<1/11$ works in place of $1/12$, giving $H<K_\varepsilon^{1/(1-11(1+\varepsilon)/12)}$. The worst signature is $(3,3,4)$, the unique one with $s=11/12$.
+Any $\varepsilon<1/11$ works in place of $1/12$, giving $H<K_\varepsilon^{12/(1-11\varepsilon)}$. The worst signature is $(3,3,4)$, the unique one with $s=11/12$.
 \end{remark}
 
 \section{Uniform exponents}\label{sec:uniform}
@@ -149,20 +149,23 @@ For these, only the $\varepsilon$-form of abc applies, and it gives only finiten
 
 \section{Explicit constants}\label{sec:explicit}
 
-The statement \texttt{AbcInequalityRationals.lean} released by Alp\"oge \cite{Alpoge,Rubinstein} asserts that for every $n\ge0$ and every coprime triple,
+The statement \texttt{AbcInequalityRationals.lean} released by Alp\"oge \cite{Alpoge,Rubinstein} asserts, in the notation $\exp_2(t)=2^t$, that for every $n\ge0$ and every coprime triple,
 \begin{equation}\label{eq:alpoge}
-c\le K_n\rad(abc)^{1+1/(n+1)},\qquad K_n=2^{2^{2^{12n+90}}}.
+c\le K_n\rad(abc)^{1+1/(n+1)},\qquad K_n=\exp_2\bigl(\exp_2(2^{12n+90})\bigr).
 \end{equation}
 
 \begin{corollary}\label{cor:alpoge}
-If \eqref{eq:alpoge} holds for $n=11$, every primitive Beal solution satisfies $C^z\le (2^{2^{2^{222}}})^{144}$.
+If \eqref{eq:alpoge} holds for $n=11$, every primitive Beal solution satisfies
+\[
+C^z\le K_{11}^{144}=\exp_2\bigl(144\cdot\exp_2(2^{222})\bigr).
+\]
 \end{corollary}
 
 \begin{proof}
 Apply Theorem~\ref{thm:bound} with $K=K_{11}$.
 \end{proof}
 
-Thus a proof of \eqref{eq:alpoge} would make Beal's conjecture a finite problem: in principle decidable by computation. In practice the bound has about $10^{2.03\times10^{66}}$ decimal digits. Even the weakest case $n=0$ of \eqref{eq:alpoge} has $K_0=2^{2^{2^{90}}}$, so no choice of $n$ brings the search within reach.
+Thus a proof of \eqref{eq:alpoge} would make Beal's conjecture a finite problem: in principle decidable by computation. In practice the bound has about $10^{N}$ decimal digits, with $N\approx2.03\times10^{66}$. Even the weakest case $n=0$ of \eqref{eq:alpoge} has $\log_2K_0=\exp_2(2^{90})$, so no choice of $n$ brings the search within reach.
 
 \section{Solved signatures and a numerical necessary condition}\label{sec:numerical}
 
@@ -202,17 +205,17 @@ Let $u,v$ be coprime integers with $|u|,|v|\ge2$, and suppose $u^3+v^3=w^n$ with
 \end{proposition}
 
 \begin{proof}
-Put $L=u+v$, $D=u-v$, $Q=u^2-uv+v^2$ and $g=\gcd(L,3)$. Then $LQ=w^n$ and $Q>0$, so $L>0$; also $D\ne0$. Since $Q=L^2-3uv$ and $\gcd(L,uv)=1$, we get $\gcd(L,Q)=g$. If $g=3$ then $3\nmid uv$, so $3\,\|\,Q$. Thus $gL$ and $Q/g$ are coprime with product $w^n$, and $gL=\sigma^n$, $Q=g\tau^n$ for coprime positive integers $\sigma,\tau$.
+Put $L=u+v$, $D=u-v$, $Q=u^2-uv+v^2$ and $g=\gcd(L,3)$. Then $LQ=w^n$ and $Q>0$, so $L>0$; also $D\ne0$. Since $Q=L^2-3uv$ and $\gcd(L,uv)=1$, we get $\gcd(L,Q)=g$. If $g=3$ then $3\nmid uv$, so $v_3(Q)=1$. Thus $gL$ and $Q/g$ are coprime with product $w^n$, and $gL=\sigma^n$, $Q=g\tau^n$ for coprime positive integers $\sigma,\tau$.
 
 We have $2Q=u^2+v^2+(u-v)^2\ge8$, so $Q>g$ and $\tau>1$. Every prime $p\mid\tau$ is odd, because $Q$ is odd, and does not divide $3Luv$. Modulo $p$, the residue $-u/v$ has order $3$, so $p\equiv1\pmod 6$ and $\tau\ge7$.
 
-From $L^2+3D^2=4Q$, let $e=\gcd(L,D)\in\{1,2\}$; then $\gcd(L^2,3D^2)=e^2g$. Dividing by $e^2g$ gives a coprime triple $U+V=W$ with
+From $L^2+3D^2=4Q$, let $h=\gcd(L,D)\in\{1,2\}$; then $\gcd(L^2,3D^2)=h^2g$. Dividing by $h^2g$ gives a coprime triple $U+V=W$ with
 \[
-U=\frac{\sigma^{2n}}{e^2g^3},\qquad V=\frac3g\Bigl(\frac De\Bigr)^2,\qquad W=\lambda^2\tau^n,\quad\lambda=\frac2e,
+U=\frac{\sigma^{2n}}{h^2g^3},\qquad V=\frac3g\Bigl(\frac Dh\Bigr)^2,\qquad W=\mu^2\tau^n,\quad\mu=\frac2h,
 \]
-and $W\ge7^n$. Now $\rad(U)\le\sigma<(e^2g^3W)^{1/(2n)}$, $\rad(V)\le\frac3g\frac{|D|}{e}=\sqrt{(3/g)V}<\sqrt{(3/g)W}$ and $\rad(W)\le\lambda\tau=\lambda^{1-2/n}W^{1/n}$. Multiplying,
+and $W\ge7^n$. Now $\rad(U)\le\sigma<(h^2g^3W)^{1/(2n)}$, $\rad(V)\le3|D|/(gh)=\sqrt{(3/g)V}<\sqrt{(3/g)W}$ and $\rad(W)\le\mu\tau=\mu^{1-2/n}W^{1/n}$. Multiplying,
 \[
-\rad(UVW)<\sqrt3\,\lambda^{1-2/n}e^{1/n}g^{-1/2+3/(2n)}\,W^{1/2+3/(2n)}\le2\sqrt3\,W^{1/2+3/(2n)}.
+\rad(UVW)<\sqrt3\,\mu^{1-2/n}h^{1/n}g^{-1/2+3/(2n)}\,W^{1/2+3/(2n)}\le2\sqrt3\,W^{1/2+3/(2n)}.
 \]
 Finally $(2\sqrt3)^4=144<343=7^3$ gives $2\sqrt3<7^{3/4}\le W^{3/(4n)}$.
 \end{proof}
@@ -225,7 +228,7 @@ If a primitive Beal solution has two terms that are cubes after reduction, it yi
 After moving a cube across the equation if necessary, the solution has the form of Proposition~\ref{prop:cubes} with $|u|,|v|\ge2$ by Lemma~\ref{lem:units}, and $n>10^9$ by \cite[Thm.~1.1]{BBF}. Then $4n/(2n+9)=2-18/(2n+9)>1.999999991$.
 \end{proof}
 
-For comparison, Lemma~\ref{lem:rad} guarantees the original triple of such a solution a quality of only about $3/2$, since there $s=2/3+1/n$. The analogous construction for two fifth powers, based on $L^4+4Q=5(u^2+v^2)^2$, gives quality above $8n/(4n+15)$. This is always smaller than the bound $5n/(2n+5)$ that Lemma~\ref{lem:rad} already gives for the original triple, so it adds nothing.
+For comparison, Lemma~\ref{lem:rad} guarantees the original triple of such a solution a quality of only about $3/2$, since there $s=2/3+1/n$. The analogous construction for $u^5+v^5=w^n$, based on the identity $L^4+4Q=5(u^2+v^2)^2$ with $L=u+v$ and $Q=(u^5+v^5)/(u+v)$, gives quality above $8n/(4n+15)$. This is always smaller than the bound $5n/(2n+5)$ that Lemma~\ref{lem:rad} already gives for the original triple, so it adds nothing.
 
 \section{What a proof of the implication would need}\label{sec:missing}
 
@@ -254,10 +257,10 @@ Let $k$ be a field and $x,y,z\ge3$ integers that are nonzero in $k$. If $a,b,c\i
 \end{theorem}
 
 \begin{proof}
-In characteristic $0$: if the derivatives of $a^x,b^y,c^z$ all vanish, the polynomials are constant. Otherwise Mason--Stothers gives $x\deg a,\ y\deg b,\ z\deg c\le N-1$ with $N=\deg a+\deg b+\deg c$, so $N\le s(N-1)<N$ because $s\le1$. In characteristic $p\nmid xyz$, vanishing derivatives allow a descent to polynomials in $X^p$ of smaller degree. This is Baek and Lee's Fermat--Catalan theorem for polynomials \cite{Mathlib}, of which the statement is a special case.
+In characteristic $0$: if the derivatives of $a^x,b^y,c^z$ all vanish, the polynomials are constant. Otherwise Mason--Stothers gives $x\deg a,\ y\deg b,\ z\deg c\le N-1$ with $N=\deg a+\deg b+\deg c$, so $N\le s(N-1)<N$ if $N\ge1$, because $s\le1$; and $N=0$ means $a,b,c$ are constant. In characteristic $p\nmid xyz$, vanishing derivatives allow a descent to polynomials in $X^p$ of smaller degree. This is Baek and Lee's Fermat--Catalan theorem for polynomials \cite{Mathlib}, of which the statement is a special case.
 \end{proof}
 
-\begin{example}
+\begin{example}\label{ex:charp}
 In characteristic $p\ge3$, $X^p+1^y=(X+1)^p$ is a coprime non-constant solution with exponents $(p,y,p)$. So the hypothesis on the characteristic cannot be dropped.
 \end{example}
 
@@ -281,7 +284,7 @@ Proposition~\ref{prop:reyssat} & \lean{not\_ABCUniform\_13\_8}\\
 Corollary~\ref{cor:alpoge} & \lean{bound\_of\_ABCAlpoge}\\
 Proposition~\ref{prop:insensitive} & \lean{ABC\_iff\_ABC\_away}\\
 Theorem~\ref{thm:poly} & \lean{polynomial\_beal}, \lean{no\_polynomial\_beal\_family}\\
-Example after Theorem~\ref{thm:poly} & \lean{polynomial\_beal\_fails\_in\_char\_p}\\
+Example~\ref{ex:charp} & \lean{polynomial\_beal\_fails\_in\_char\_p}\\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -293,6 +296,7 @@ Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-
 [\emph{Author to edit.}] The arguments, computations and Lean formalization in this note were developed with substantial assistance from AI systems, including Anthropic's Claude. The author has checked the results and takes responsibility for the content.
 
 \begin{thebibliography}{99}
+\raggedright
 
 \bibitem{Alpoge} L.~Alp\"oge, announcement and \texttt{statements\_only} archive of 41 Lean statements on the abc and Vojta conjectures, 7 December 2026.
 
