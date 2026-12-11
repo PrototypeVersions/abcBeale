@@ -1,0 +1,339 @@
+\documentclass[11pt]{amsart}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+
+\newcommand{\rad}{\operatorname{rad}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\lean}[1]{\texttt{#1}}
+
+\title[abc and Beal's conjecture]{abc and Beal's conjecture:\\ what the implication gives, and where it stops}
+\author{Blake A. Myers}
+\date{Draft, December 10, 2026}
+\subjclass[2020]{11D41 (primary); 11D61, 11Y50, 03B35}
+\keywords{Beal conjecture, abc conjecture, generalized Fermat equation, Mason--Stothers theorem, formal verification}
+
+\begin{document}
+
+\begin{abstract}
+Beal's conjecture asserts that $A^x+B^y=C^z$ has no solutions in coprime positive integers with $x,y,z\ge 3$. It is well known that the abc conjecture implies there are at most finitely many. We make this quantitative and locate exactly what is missing for the full implication. If $c\le K\rad(abc)^{13/12}$ for all coprime $a+b=c$, every counterexample has $C^z\le K^{144}$; under the explicit constant in a recently announced, not yet verified, statement of abc this becomes $C^z\le (2^{2^{2^{222}}})^{144}$. A uniform inequality $c<\rad(abc)^2$ would settle every signature with $1/x+1/y+1/z\le 1/2$, but no uniform exponent $\le 13/8$ is true. Using published classifications of small signatures and an exhaustive search over $5.7\times10^{9}$ base pairs, every counterexample satisfies $C^z>2^{14}\rad(ABC)^{5/4}$, and a counterexample with two cube terms yields a second abc triple of quality above $1.999999991$. We observe that abc is unchanged when any finite set of triples is exempted, so a proof of the full implication must use the arithmetic of a counterexample beyond its own abc triple, and we record that the polynomial analogue holds outright by the Mason--Stothers theorem. The core arguments are formalized in Lean~4 with Mathlib.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+A \emph{primitive Beal solution} is an identity
+\begin{equation}\label{eq:beal}
+A^x+B^y=C^z,\qquad A,B,C\ge1,\quad x,y,z\ge3,
+\end{equation}
+in which no prime divides all of $A,B,C$. Beal's conjecture \cite{Mauldin} asserts that none exists. The abc conjecture of Oesterl\'e and Masser states that for every $\varepsilon>0$ there is $K_\varepsilon$ such that every coprime triple of positive integers $a+b=c$ satisfies $c\le K_\varepsilon\rad(abc)^{1+\varepsilon}$, where $\rad(n)$ is the product of the distinct primes dividing $n$. It has long been known that abc implies there are at most finitely many primitive Beal solutions \cite{DG,Mauldin}. Whether abc implies that there are none is open.
+
+On 7 December 2026 L.~Alp\"oge announced proofs of abc and related conjectures obtained with an unnamed collaborator and an AI system, and released 41 Lean files stating the results \cite{Alpoge,Rubinstein}. At the time of writing the proofs have not been released, so abc remains unverified. The announced statement over $\Q$ includes an explicit constant, which gives the question a concrete numerical form (Section~\ref{sec:explicit}).
+
+The purpose of this note is to make precise what abc gives for Beal, what it does not, and what any proof of the full implication would have to supply. The results are elementary. Their value is in turning a familiar heuristic into exact statements. The main points are:
+\begin{enumerate}
+\item an explicit bound $C^z\le K^{144}$ in terms of the abc constant at exponent $13/12$ (Theorem~\ref{thm:bound});
+\item the effect of a uniform exponent $c<\rad(abc)^\lambda$, and the fact that no such inequality with $\lambda\le 13/8$ holds (Section~\ref{sec:uniform});
+\item a necessary condition $C^z>2^{14}\rad(ABC)^{5/4}$, proved from published classifications and an exhaustive computation (Section~\ref{sec:numerical});
+\item an auxiliary abc triple of quality near $2$ attached to any counterexample with two cubes (Section~\ref{sec:cubes});
+\item the insensitivity of abc to finite sets, and what it implies about possible proofs (Section~\ref{sec:missing});
+\item the polynomial analogue, which holds outright (Section~\ref{sec:poly}).
+\end{enumerate}
+Sections~\ref{sec:setup}--\ref{sec:explicit}, Proposition~\ref{prop:insensitive} and Theorem~\ref{thm:poly} are formalized in Lean~4 (Section~\ref{sec:lean}).
+
+\section{The radical estimate}\label{sec:setup}
+
+Throughout, $(A,B,C,x,y,z)$ is a primitive Beal solution, and
+\[
+a=A^x,\quad b=B^y,\quad H=c=C^z,\quad R=\rad(abc),\quad s=\frac1x+\frac1y+\frac1z.
+\]
+The \emph{quality} of a coprime triple is $q=\log c/\log\rad(abc)$.
+
+\begin{lemma}\label{lem:coprime}
+$A,B,C$ are pairwise coprime. Hence $a+b=c$ is a coprime triple and $R=\rad(ABC)$.
+\end{lemma}
+
+\begin{proof}
+A prime dividing two of $A^x,B^y,C^z$ divides the third by \eqref{eq:beal}, hence divides $A$, $B$ and $C$.
+\end{proof}
+
+\begin{lemma}\label{lem:rad}
+$R\le ABC<H^{s}$. Equivalently, the triple $(a,b,c)$ has quality $q>1/s$.
+\end{lemma}
+
+\begin{proof}
+Since $a,b<H$ we have $A<H^{1/x}$ and $B<H^{1/y}$, while $C=H^{1/z}$.
+\end{proof}
+
+\begin{lemma}\label{lem:sig}
+If $x,y,z\ge3$ and $(x,y,z)\ne(3,3,3)$, then $s\le 11/12$, with equality exactly for the permutations of $(3,3,4)$. The case $(3,3,3)$ has no solutions by Euler's case of Fermat's Last Theorem.
+\end{lemma}
+
+\begin{lemma}\label{lem:units}
+In a primitive Beal solution, $A,B,C\ge2$.
+\end{lemma}
+
+\begin{proof}
+$C\ge2$ because $A^x+B^y\ge2$. If $A=1$ then $C^z-B^y=1$ with $B\ge2$ (if $B=1$ then $C^z=2$). By Mih\u{a}ilescu's theorem \cite{Mihailescu} the only consecutive perfect powers are $8$ and $9$, and $9$ is not a power with exponent at least $3$. The case $B=1$ is symmetric.
+\end{proof}
+
+\section{Finiteness with an explicit exponent}\label{sec:finite}
+
+\begin{theorem}\label{thm:bound}
+Let $K\ge1$ and suppose $c\le K\rad(abc)^{13/12}$ for every coprime triple $a+b=c$. Then every primitive Beal solution satisfies
+\[
+A^x,\ B^y\ <\ C^z\ \le\ K^{144}.
+\]
+In particular $x,y,z\le 144\log_2 K$, and there are only finitely many primitive Beal solutions.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:sig} we may assume $s\le11/12$. Lemmas~\ref{lem:coprime} and~\ref{lem:rad} give
+\[
+H\le K R^{13/12}<K H^{13s/12}\le K H^{143/144},
+\]
+so $H^{1/144}<K$. The exponent bound follows from Lemma~\ref{lem:units}, since $2^z\le C^z=H$, and similarly for $x$ and $y$.
+\end{proof}
+
+\begin{corollary}[\cite{DG,Mauldin}]\label{cor:finite}
+The abc conjecture implies that there are only finitely many primitive Beal solutions.
+\end{corollary}
+
+\begin{remark}
+Any $\varepsilon<1/11$ works in place of $1/12$, giving $H<K_\varepsilon^{1/(1-11(1+\varepsilon)/12)}$. The worst signature is $(3,3,4)$, the unique one with $s=11/12$.
+\end{remark}
+
+\section{Uniform exponents}\label{sec:uniform}
+
+\begin{theorem}\label{thm:uniform}
+Let $\lambda\ge1$ and suppose $c<\rad(abc)^{\lambda}$ for every coprime triple $a+b=c$. Then every primitive solution of $A^x+B^y=C^z$ with $x,y,z\ge1$ has $1/x+1/y+1/z>1/\lambda$.
+\end{theorem}
+
+\begin{proof}
+By Lemma~\ref{lem:rad}, $H<R^{\lambda}<H^{s\lambda}$, so $s\lambda>1$.
+\end{proof}
+
+\begin{corollary}\label{cor:radsq}
+If $c<\rad(abc)^2$ for every coprime triple, Beal's conjecture holds for every signature with $1/x+1/y+1/z\le1/2$, in particular whenever $x,y,z\ge6$.
+\end{corollary}
+
+This is the Beal analogue of the observation of Granville and Tucker \cite{GT} that $c<\rad(abc)^2$ implies Fermat's Last Theorem for exponents $n\ge6$. The uniform approach has a hard limit.
+
+\begin{proposition}\label{prop:reyssat}
+The triple $2+3^{10}\cdot109=23^5$ satisfies $c^8>\rad(abc)^{13}$. Hence the hypothesis of Theorem~\ref{thm:uniform} fails for every $\lambda\le13/8$.
+\end{proposition}
+
+\begin{proof}
+Here $\rad(abc)=2\cdot3\cdot109\cdot23=15042$, and $23^{40}>15042^{13}$ by direct computation.
+\end{proof}
+
+The quality of this triple, found by Reyssat, is $1.6299\ldots$; it is the largest known \cite{deSmit}. Consequently no true uniform inequality can reach a signature with $s>8/13$. Up to order these are
+\[
+(3,3,z),\ z\ge4;\quad (3,4,z),\ 4\le z\le31;\quad (3,5,z),\ 5\le z\le12;\quad (3,6,z),\ 6\le z\le8;
+\]
+\[
+(3,7,7);\quad (4,4,z),\ 4\le z\le8;\quad (4,5,5);\quad (4,5,6).
+\]
+For these, only the $\varepsilon$-form of abc applies, and it gives only finiteness.
+
+\section{Explicit constants}\label{sec:explicit}
+
+The statement \texttt{AbcInequalityRationals.lean} released by Alp\"oge \cite{Alpoge,Rubinstein} asserts that for every $n\ge0$ and every coprime triple,
+\begin{equation}\label{eq:alpoge}
+c\le K_n\rad(abc)^{1+1/(n+1)},\qquad K_n=2^{2^{2^{12n+90}}}.
+\end{equation}
+
+\begin{corollary}\label{cor:alpoge}
+If \eqref{eq:alpoge} holds for $n=11$, every primitive Beal solution satisfies $C^z\le (2^{2^{2^{222}}})^{144}$.
+\end{corollary}
+
+\begin{proof}
+Apply Theorem~\ref{thm:bound} with $K=K_{11}$.
+\end{proof}
+
+Thus a proof of \eqref{eq:alpoge} would make Beal's conjecture a finite problem: in principle decidable by computation. In practice the bound has about $10^{2.03\times10^{66}}$ decimal digits. Even the weakest case $n=0$ of \eqref{eq:alpoge} has $K_0=2^{2^{2^{90}}}$, so no choice of $n$ brings the search within reach.
+
+\section{Solved signatures and a numerical necessary condition}\label{sec:numerical}
+
+Every integer $\ge3$ has an odd prime divisor or is divisible by $4$. Replacing each exponent $e$ in \eqref{eq:beal} by such a divisor $e'$ and the base $A$ by $A^{e/e'}$ gives a primitive solution with the same $a,b,c$ and with \emph{reduced} exponents, each an odd prime or $4$. Write them in increasing order as $i\le j\le k$, keeping track of which term is the sum.
+
+\begin{proposition}\label{prop:solved}
+Published classifications exclude primitive solutions with all bases at least $2$ for the following reduced triples, in every arrangement of terms: $(i,i,i)$ (Fermat's Last Theorem); $(3,3,k)$ with $3\le k\le10^9$ \cite[Thm.~1.1]{BBF}; $(3,4,4)$ \cite{DM,Poonen,Cohen}; $(3,4,5)$ \cite{SS}; $(3,4,7)$ \cite{PSS}; $(3,5,5)$ \cite{DM,Poonen}; $(4,4,5)$ \cite{Bruin}. Consequently every remaining reduced triple has $s\le 71/105$, with equality at $(3,5,7)$, and every primitive Beal solution satisfies $H>R^{105/71}$.
+\end{proposition}
+
+\begin{proof}[Sketch]
+Odd exponents allow a term to move across the equation with a change of sign, so signed classifications cover every arrangement. For $(3,4,7)$, a fourth power is the square of a square, and the nonzero primitive solutions of $x^2+y^3=z^7$ have $|x|\in\{1,3,71,2213459,15312283,21063928\}$ \cite[Thm.~1.1]{PSS}. None of these is a square at least $4$. For $(4,4,5)$ both $X^2+Y^4=Z^5$ and $X^2-Y^4=Z^5$ are needed, and Bruin's classification leaves no admissible solution \cite{Bruin}. The bound $71/105$ is a finite check: with $i=j=3$, exceeding it forces $k<105$; with $(i,j)=(3,4)$ it forces $k\in\{4,5,7\}$; with $(3,5)$ it forces $k=5$; with $(4,4)$ it forces $k\in\{4,5\}$. All other pairs are already below. The last assertion follows from Lemma~\ref{lem:rad}.
+\end{proof}
+
+\begin{theorem}\label{thm:numerical}
+Every primitive Beal solution satisfies $C^z>2^{14}\rad(ABC)^{5/4}$.
+\end{theorem}
+
+\begin{proof}
+Suppose $H\le2^{14}R^{5/4}$. Using the reduced triple and $R<H^s$ from Lemma~\ref{lem:rad}, we get $H^{1-5s/4}<2^{14}$. By Proposition~\ref{prop:solved}, $s\le71/105<4/5$, so $d=4ijk-5(ij+jk+ki)>0$ and $H<2^{56ijk/d}$. Since $H\ge2^k$, only triples with $kd<56ijk$ remain; all have $k<91$. For each of the $142$ remaining triples, enumerate all bases $m,n\ge2$ with $m^j,n^k\le L=2^{\lceil56ijk/d\rceil}$, and test whether $m^j+n^k$ or $|m^j-n^k|$ is an exact $i$-th power. This covers every arrangement of terms. Residues modulo a fixed composite modulus discard most pairs before the exact test. Over $5{,}681{,}622{,}614$ ordered base pairs there are $80$ exact power equalities and none with $\gcd(m,n)=1$. The search was carried out by two independent implementations (Python and C++) \cite{Repos}, and the C++ implementation was re-run for this note, taking $47$ seconds on one core.
+\end{proof}
+
+\begin{remark}\label{rem:sufficient}
+Combining Proposition~\ref{prop:solved} with Theorem~\ref{thm:numerical}: \emph{if every coprime triple with $c>\rad(abc)^{105/71}$ satisfies $c\le2^{14}\rad(abc)^{5/4}$, then Beal's conjecture holds.} Among the $241$ triples of de~Smit's table of high-quality triples \cite{deSmit}, $21$ satisfy $c>\rad(abc)^{105/71}$, and the largest value of $c/\rad(abc)^{5/4}$ among them lies between $12726$ and $12727$, at
+\[
+5^{22}\cdot79\cdot45949+3^2\cdot13^{18}\cdot61^3=2^{23}\cdot17^4\cdot251^2\cdot1733^3 .
+\]
+None of the $241$ triples consists of three powers with exponent at least $3$. The hypothesis is nevertheless an explicit form of abc far beyond anything proved or announced.
+\end{remark}
+
+\section{Two cubes}\label{sec:cubes}
+
+\begin{proposition}\label{prop:cubes}
+Let $u,v$ be coprime integers with $|u|,|v|\ge2$, and suppose $u^3+v^3=w^n$ with $w>1$ and $n\ge3$. Then there is a coprime triple of positive integers $U+V=W$ with $W\ge7^n$ and
+\[
+\rad(UVW)<W^{1/2+9/(4n)},\qquad\text{so its quality exceeds}\ \frac{4n}{2n+9}.
+\]
+\end{proposition}
+
+\begin{proof}
+Put $L=u+v$, $D=u-v$, $Q=u^2-uv+v^2$ and $g=\gcd(L,3)$. Then $LQ=w^n$ and $Q>0$, so $L>0$; also $D\ne0$. Since $Q=L^2-3uv$ and $\gcd(L,uv)=1$, we get $\gcd(L,Q)=g$. If $g=3$ then $3\nmid uv$, so $3\,\|\,Q$. Thus $gL$ and $Q/g$ are coprime with product $w^n$, and $gL=\sigma^n$, $Q=g\tau^n$ for coprime positive integers $\sigma,\tau$.
+
+We have $2Q=u^2+v^2+(u-v)^2\ge8$, so $Q>g$ and $\tau>1$. Every prime $p\mid\tau$ is odd, because $Q$ is odd, and does not divide $3Luv$. Modulo $p$, the residue $-u/v$ has order $3$, so $p\equiv1\pmod 6$ and $\tau\ge7$.
+
+From $L^2+3D^2=4Q$, let $e=\gcd(L,D)\in\{1,2\}$; then $\gcd(L^2,3D^2)=e^2g$. Dividing by $e^2g$ gives a coprime triple $U+V=W$ with
+\[
+U=\frac{\sigma^{2n}}{e^2g^3},\qquad V=\frac3g\Bigl(\frac De\Bigr)^2,\qquad W=\lambda^2\tau^n,\quad\lambda=\frac2e,
+\]
+and $W\ge7^n$. Now $\rad(U)\le\sigma<(e^2g^3W)^{1/(2n)}$, $\rad(V)\le\frac3g\frac{|D|}{e}=\sqrt{(3/g)V}<\sqrt{(3/g)W}$ and $\rad(W)\le\lambda\tau=\lambda^{1-2/n}W^{1/n}$. Multiplying,
+\[
+\rad(UVW)<\sqrt3\,\lambda^{1-2/n}e^{1/n}g^{-1/2+3/(2n)}\,W^{1/2+3/(2n)}\le2\sqrt3\,W^{1/2+3/(2n)}.
+\]
+Finally $(2\sqrt3)^4=144<343=7^3$ gives $2\sqrt3<7^{3/4}\le W^{3/(4n)}$.
+\end{proof}
+
+\begin{corollary}
+If a primitive Beal solution has two terms that are cubes after reduction, it yields a coprime triple of quality greater than $1.999999991$.
+\end{corollary}
+
+\begin{proof}
+After moving a cube across the equation if necessary, the solution has the form of Proposition~\ref{prop:cubes} with $|u|,|v|\ge2$ by Lemma~\ref{lem:units}, and $n>10^9$ by \cite[Thm.~1.1]{BBF}. Then $4n/(2n+9)=2-18/(2n+9)>1.999999991$.
+\end{proof}
+
+For comparison, Lemma~\ref{lem:rad} guarantees the original triple of such a solution a quality of only about $3/2$, since there $s=2/3+1/n$. The analogous construction for two fifth powers, based on $L^4+4Q=5(u^2+v^2)^2$, gives quality above $8n/(4n+15)$. This is always smaller than the bound $5n/(2n+5)$ that Lemma~\ref{lem:rad} already gives for the original triple, so it adds nothing.
+
+\section{What a proof of the implication would need}\label{sec:missing}
+
+\begin{proposition}\label{prop:insensitive}
+Let $F$ be a finite set of triples. The abc conjecture holds if and only if it holds for all coprime triples outside $F$.
+\end{proposition}
+
+\begin{proof}
+Given constants valid outside $F$, replace $K_\varepsilon$ by $\max(K_\varepsilon,\max_{(a,b,c)\in F}c)$.
+\end{proof}
+
+By Theorem~\ref{thm:bound}, abc leaves at most a finite set of possible counterexamples. Proposition~\ref{prop:insensitive} shows that an argument which applies abc only to the triples of the counterexamples themselves, or to finitely many triples derived from each, can never exclude that set. This is a limitation of a proof strategy, not an independence result: the implication may well be provable. If abc is true, however, the statement ``abc implies Beal'' has the same truth value as Beal's conjecture, so once abc is proved a proof of the implication is a proof of Beal. A proof must supply at least one of the following.
+
+\begin{enumerate}
+\item \emph{An amplification.} From one primitive solution, produce infinitely many coprime triples of quality at least $1+\delta$ for a fixed $\delta>0$; abc forbids this. No such construction is known. Within one signature it is impossible, since for $s<1$ there are only finitely many primitive solutions, unconditionally \cite{DG}. Polynomial families of solutions do not exist (Theorem~\ref{thm:poly}). Belyi maps, as in Elkies' derivation of Mordell from abc \cite{Elkies}, attach one triple to a rational point for each map, with main-term quality $1+(2g-2)/(d+2-2g)$ for a map of degree $d$ on a curve of genus $g$; this tends to $1$ as $d$ grows. The exponential lifts $a^\ell+bF_\ell=c^\ell$, with $F_\ell=(c^\ell-a^\ell)/(c-a)$, introduce only new primes, and nothing forces $F_\ell$ to be powerful \cite{Repos}.
+\item \emph{A usable explicit constant}, combined with a classification of the solutions below the resulting bound. The only explicit constants available are those of Section~\ref{sec:explicit}.
+\item \emph{A direct proof} of Beal's conjecture below the bound of Theorem~\ref{thm:bound}, for instance by the modular method signature by signature.
+\end{enumerate}
+
+\section{The polynomial case}\label{sec:poly}
+
+For polynomials over a field the abc conjecture is a theorem, due to Stothers and Mason \cite{Stothers,Mason}: if $a+b=c$ with $a,b,c\in k[X]$ coprime and not all derivatives zero, then $\max(\deg a,\deg b,\deg c)\le\deg\rad(abc)-1$. It has no $\varepsilon$ and no constant.
+
+\begin{theorem}\label{thm:poly}
+Let $k$ be a field and $x,y,z\ge3$ integers that are nonzero in $k$. If $a,b,c\in k[X]$ are nonzero, $a$ and $b$ are coprime, and $a^x+b^y=c^z$, then $a,b,c$ are constant.
+\end{theorem}
+
+\begin{proof}
+In characteristic $0$: if the derivatives of $a^x,b^y,c^z$ all vanish, the polynomials are constant. Otherwise Mason--Stothers gives $x\deg a,\ y\deg b,\ z\deg c\le N-1$ with $N=\deg a+\deg b+\deg c$, so $N\le s(N-1)<N$ because $s\le1$. In characteristic $p\nmid xyz$, vanishing derivatives allow a descent to polynomials in $X^p$ of smaller degree. This is Baek and Lee's Fermat--Catalan theorem for polynomials \cite{Mathlib}, of which the statement is a special case.
+\end{proof}
+
+\begin{example}
+In characteristic $p\ge3$, $X^p+1^y=(X+1)^p$ is a coprime non-constant solution with exponents $(p,y,p)$. So the hypothesis on the characteristic cannot be dropped.
+\end{example}
+
+The comparison isolates the obstruction over $\Z$. There, the argument of Theorem~\ref{thm:bound} ends with $H\le K_\varepsilon R^{1+\varepsilon}$. The $\varepsilon$ is harmless, since $s\le11/12$ leaves room. If $c\le\rad(abc)^{1+\varepsilon}$ held with constant $1$ for some $\varepsilon<1/11$, the integer argument would be complete, exactly as for polynomials. Proposition~\ref{prop:reyssat} shows that it does not. The unknown constant is the entire difficulty.
+
+\section{Formalization}\label{sec:lean}
+
+The results below are proved in Lean~4 (v4.36.0) with Mathlib (v4.36.0) in the repository \cite{abcBeale}. Each depends only on the standard axioms \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}. The abc conjecture is stated over $\mathbb N$ in the fraction-free form $c^{n+1}\le K^{n+1}\rad(abc)^{n+2}$, and \lean{ABC\_of\_ABCReal} derives it from the usual real-$\varepsilon$ form.
+
+\medskip
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\toprule
+Result & Lean name\\
+\midrule
+Theorem~\ref{thm:bound} & \lean{bound\_of\_ABCAt}\\
+Corollary~\ref{cor:finite} & \lean{abc\_implies\_finitely\_many\_beal\_counterexamples}\\
+Theorem~\ref{thm:uniform} & \lean{sig\_gt\_of\_ABCUniform}\\
+Corollary~\ref{cor:radsq} & \lean{beal\_of\_rad\_sq}\\
+Proposition~\ref{prop:reyssat} & \lean{not\_ABCUniform\_13\_8}\\
+Corollary~\ref{cor:alpoge} & \lean{bound\_of\_ABCAlpoge}\\
+Proposition~\ref{prop:insensitive} & \lean{ABC\_iff\_ABC\_away}\\
+Theorem~\ref{thm:poly} & \lean{polynomial\_beal}, \lean{no\_polynomial\_beal\_family}\\
+Example after Theorem~\ref{thm:poly} & \lean{polynomial\_beal\_fails\_in\_char\_p}\\
+\bottomrule
+\end{tabular}
+\end{center}
+\medskip
+
+Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-tuples assumes $A,B\ge2$), the classifications in Proposition~\ref{prop:solved}, the computation in Theorem~\ref{thm:numerical}, and Proposition~\ref{prop:cubes}. In \lean{bound\_of\_ABCAlpoge}, inequality \eqref{eq:alpoge} is transcribed from published descriptions of Alp\"oge's statement \cite{Rubinstein}, not imported from his files.
+
+\subsection*{Acknowledgments and use of AI}
+[\emph{Author to edit.}] The arguments, computations and Lean formalization in this note were developed with substantial assistance from AI systems, including Anthropic's Claude. The author has checked the results and takes responsibility for the content.
+
+\begin{thebibliography}{99}
+
+\bibitem{Alpoge} L.~Alp\"oge, announcement and \texttt{statements\_only} archive of 41 Lean statements on the abc and Vojta conjectures, 7 December 2026.
+
+\bibitem{BBF} M.~A. Bennett, C.~Bruni and N.~Freitas, \emph{Sums of two cubes as twisted perfect powers, revisited}, Algebra Number Theory \textbf{12} (2018), 959--999.
+
+\bibitem{Bruin} N.~Bruin, \emph{Chabauty methods using elliptic curves}, J. Reine Angew. Math. \textbf{562} (2003), 27--49.
+
+\bibitem{Cohen} H.~Cohen, \emph{Number Theory, Vol.~II: Analytic and Modern Tools}, Grad. Texts in Math. \textbf{240}, Springer, 2007.
+
+\bibitem{DG} H.~Darmon and A.~Granville, \emph{On the equations $z^m=F(x,y)$ and $Ax^p+By^q=Cz^r$}, Bull. London Math. Soc. \textbf{27} (1995), 513--543.
+
+\bibitem{DM} H.~Darmon and L.~Merel, \emph{Winding quotients and some variants of Fermat's Last Theorem}, J. Reine Angew. Math. \textbf{490} (1997), 81--100.
+
+\bibitem{deSmit} B.~de Smit, \emph{Table of abc triples of high quality}, Universiteit Leiden; archived as NumberDB table T62.
+
+\bibitem{Elkies} N.~D. Elkies, \emph{ABC implies Mordell}, Int. Math. Res. Not. \textbf{1991}, no.~7, 99--109.
+
+\bibitem{GT} A.~Granville and T.~J. Tucker, \emph{It's as easy as abc}, Notices Amer. Math. Soc. \textbf{49} (2002), 1224--1231.
+
+\bibitem{Mason} R.~C. Mason, \emph{Diophantine Equations over Function Fields}, London Math. Soc. Lecture Note Ser. \textbf{96}, Cambridge Univ. Press, 1984.
+
+\bibitem{Mathlib} The Mathlib Community, \emph{Mathlib}, in particular \texttt{Polynomial.abc} and \texttt{Polynomial.flt\_catalan} by J.~Baek and S.~Lee.
+
+\bibitem{Mauldin} R.~D. Mauldin, \emph{A generalization of Fermat's Last Theorem: the Beal conjecture and prize problem}, Notices Amer. Math. Soc. \textbf{44} (1997), 1436--1437.
+
+\bibitem{Mihailescu} P.~Mih\u{a}ilescu, \emph{Primary cyclotomic units and a proof of Catalan's conjecture}, J. Reine Angew. Math. \textbf{572} (2004), 167--195.
+
+\bibitem{abcBeale} B.~A. Myers, \texttt{abcBeale}: Lean formalization, \url{https://github.com/PrototypeVersions/abcBeale}.
+
+\bibitem{Repos} B.~A. Myers, companion repositories \texttt{abc\_Beale} and \texttt{abc\_\_Beale} (computations and catalogue checks), \url{https://github.com/PrototypeVersions}.
+
+\bibitem{Poonen} B.~Poonen, \emph{Some Diophantine equations of the form $x^n+y^n=z^m$}, Acta Arith. \textbf{86} (1998), 193--205.
+
+\bibitem{PSS} B.~Poonen, E.~F. Schaefer and M.~Stoll, \emph{Twists of $X(7)$ and primitive solutions to $x^2+y^3=z^7$}, Duke Math. J. \textbf{137} (2007), 103--158.
+
+\bibitem{Rubinstein} M.~Rubinstein, \emph{Alp\"oge's 41 statements}, \url{https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/}.
+
+\bibitem{SS} S.~Siksek and M.~Stoll, \emph{Partial descent on hyperelliptic curves and the generalized Fermat equation $x^3+y^4+z^5=0$}, Bull. London Math. Soc. \textbf{44} (2012), 151--166.
+
+\bibitem{Stothers} W.~W. Stothers, \emph{Polynomial identities and Hauptmoduln}, Quart. J. Math. Oxford Ser.~(2) \textbf{32} (1981), 349--370.
+
+\end{thebibliography}
+
+\end{document}
