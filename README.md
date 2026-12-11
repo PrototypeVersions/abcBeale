@@ -2,7 +2,7 @@
 
 **Question.** Assuming the abc conjecture, can we prove Beal's conjecture?
 
-**Short answer.** Not all the way, and not from abc alone. This repository proves (in Lean 4 + Mathlib, with no `sorry`) the strongest version that *can* be proved and pins down exactly where the full implication stops.
+**Short answer.** Not all the way. This repository proves (in Lean 4 + Mathlib, with no `sorry`) what abc gives directly, proves the full implication in the polynomial setting where abc is a theorem, and pins down what any proof over the integers would still have to supply.
 
 | Result | Status | Lean |
 |---|---|---|
@@ -11,11 +11,14 @@
 | If `c < rad(abc)^2` always, Beal holds for all `x, y, z ≥ 6` (and whenever `1/x+1/y+1/z ≤ 1/2`) | **proved** | `beal_of_rad_sq`, `sig_gt_of_ABCUniform` |
 | Under the explicit abc *statement* released by L. Alpöge on 7 Dec 2026, every counterexample has `C^z ≤ (2^2^2^222)^144` | **proved** (conditional on that unproved statement) | `bound_of_ABCAlpoge` |
 | No uniform abc exponent `≤ 13/8` is true (Reyssat's triple), so the "uniform" route cannot reach signatures like `(3,3,z)`, `(3,4,4)`, `(4,4,4)` | **proved** | `not_ABCUniform_13_8` |
-| abc is unchanged when any finite set of triples is exempted, so it can never exclude finitely many leftover cases by itself | **proved** | `ABC_iff_ABC_away` |
+| abc is unchanged when any finite set of triples is exempted, so a proof that uses abc only through its finiteness statement cannot exclude the leftover cases | **proved** | `ABC_iff_ABC_away` |
+| Over any field of characteristic 0 (or not dividing the exponents), Beal holds for polynomials: abc ⇒ Beal is a theorem in `k[X]` | **proved** | `polynomial_beal` |
+| No non-constant polynomial family of Beal solutions exists over ℚ, so a counterexample cannot be deformed into one | **proved** | `no_polynomial_beal_family` |
+| In characteristic `p`, `X^p + 1 = (X+1)^p` is a polynomial counterexample | **proved** | `polynomial_beal_fails_in_char_p` |
 | If abc is true, "abc ⇒ Beal" is *logically equivalent* to Beal | **proved** (trivially) | `implication_iff_beal` |
-| abc ⇒ Beal (no counterexamples at all) | **open**: equivalent to proving Beal's conjecture | — |
+| abc ⇒ Beal (no counterexamples at all) | **open**. If abc is true, this has the same truth value as Beal itself | — |
 
-So the honest summary is: **abc ⇒ "Beal has at most finitely many counterexamples, all below an explicit height."** The jump from "finitely many" to "none" is exactly Beal's conjecture itself, and abc has no way to make it.
+So the honest summary is: **abc ⇒ "Beal has at most finitely many counterexamples, all below a height fixed by the abc constant."** Getting from "finitely many" to "none" needs an extra ingredient (Section 5). This is a limit on one proof strategy, not a proof that the implication is unprovable.
 
 ---
 
@@ -77,16 +80,41 @@ So *if* that statement is proved, Beal becomes a finite check. That is genuinely
 
 Status (10 Dec 2026): the November 20 Riemann Hypothesis proof was released with Lean proofs that were independently checked. The abc proof has **not** been released; only statements are public.
 
-## 5. Why "finitely many" cannot become "none" using abc alone
+## 5. What a proof of "abc ⇒ Beal" would still need
 
-* **abc is blind to finite sets.** For any finite set `F` of triples, abc is *equivalent* to abc with `F` exempted (`ABC_iff_ABC_away`): just enlarge the constant. Section 2 leaves a finite set of possible counterexamples, and abc by itself has nothing to say about any finite set.
-* **So something else must do the work.** To finish, one would need one of:
-  1. **A lifting construction:** turn one primitive solution of `A^x + B^y = C^z` into infinitely many abc triples of quality `≥ 1 + δ`. Within a single signature this is impossible: Darmon and Granville (1995) proved each signature with `s < 1` has only finitely many primitive solutions, unconditionally. Across signatures, no such construction is known.
+* **abc is blind to finite sets.** For any finite set `F` of triples, abc is *equivalent* to abc with `F` exempted (`ABC_iff_ABC_away`): just enlarge the constant. So an argument that applies abc's inequality only to the counterexample's own triple, as Section 2 does, can never get past "finitely many". This is a limit on that strategy, **not** an independence result: the implication could still be provable by an argument that uses the arithmetic of a counterexample more cleverly.
+* **What could do the work.** A proof would need one of:
+  1. **An amplification:** turn one primitive solution of `A^x + B^y = C^z` into infinitely many coprime triples of quality `≥ 1 + δ` for one fixed `δ > 0`. Ordinary abc forbids that, so such a construction would prove the implication. Routes checked so far:
+     * *within one signature*: impossible, since Darmon and Granville (1995) proved each signature with `s < 1` has only finitely many primitive solutions, unconditionally;
+     * *polynomial families*: impossible (`no_polynomial_beal_family`, Section 6);
+     * *Belyi maps (Elkies' route from abc to Mordell)*: a single rational point gives one triple per Belyi map, and the main-term quality `1 + (2g−2)/(d+2−2g)` tends to 1 as the degree `d` grows, so there is no fixed `δ`;
+     * *exponential lifts* `a^ℓ + b·F_ℓ = c^ℓ`: every prime of `F_ℓ` is new, and nothing forces `F_ℓ` to be powerful (worked out in the sibling repository `abc__Beale`, §5).
   2. **An explicit abc constant small enough to search below**, e.g. a proved `K` of everyday size for `ε = 1/12`. The only explicit constant on the table is the tower above.
   3. **A direct proof of Beal**, at least below the abc bound: the modular method signature by signature, or something new.
-* **Logically:** if abc is true, then `(abc ⇒ Beal) ⇔ Beal` (`implication_iff_beal`). With abc now claimed as a theorem, "prove abc ⇒ Beal" and "prove Beal" are the same task, the $1,000,000 AMS Beal Prize problem.
+* **Logically:** if abc is true, then `(abc ⇒ Beal) ⇔ Beal` (`implication_iff_beal`). So once abc is proved, as Alpöge now claims, any proof of the implication becomes a proof of Beal's conjecture (the $1,000,000 AMS Beal Prize problem), and conversely.
 
-## 6. Lean files
+## 6. The polynomial case: where abc ⇒ Beal is a theorem
+
+Over a field `k`, the abc conjecture is a theorem: the Mason–Stothers theorem (in Mathlib as `Polynomial.abc`). It has **no ε and no constant**. For coprime polynomials with `a^x + b^y = c^z`, each of `x·deg a`, `y·deg b`, `z·deg c` is at most `deg a + deg b + deg c − 1`, so
+
+  `deg a + deg b + deg c ≤ s · (deg a + deg b + deg c − 1)`, with `s = 1/x + 1/y + 1/z ≤ 1`,
+
+which is impossible unless everything is constant. `polynomial_beal` records this (via Mathlib's `Polynomial.flt_catalan` by Baek and Lee): **for polynomials, abc ⇒ Beal holds outright**, and even the signature `(3,3,3)` needs no separate argument. The characteristic hypothesis is necessary: in characteristic `p`, Frobenius gives `X^p + 1^y = (X+1)^p` (`polynomial_beal_fails_in_char_p`).
+
+Comparing the two settings shows where the integer case gets stuck. Over ℤ, Section 2 runs the same computation and lands on `c ≤ K_ε · rad(abc)^(1+ε)`. The `ε` costs nothing, because `s ≤ 11/12` leaves room. **The unknown constant `K_ε` is the only obstruction**: if `c ≤ rad(abc)^(1+ε)` held with constant 1 for some `ε < 1/11`, the integer argument would be complete. Over ℤ that is false (Reyssat's triple, Section 3), so the constant cannot be dropped.
+
+## 7. Related work in the sibling repositories
+
+Two companion investigations (`PrototypeVersions/abc_Beale`, `PrototypeVersions/abc__Beale`) push the integer side further, using published classifications of individual signatures and large computations:
+
+* after excluding the solved signatures, every remaining counterexample has `1/x+1/y+1/z ≤ 71/105`, so its abc quality exceeds `105/71`;
+* any counterexample satisfies `c > 16384 · rad(abc)^(5/4)` (finite search over 5.7 billion base pairs, two independent verifiers), and none occurs among the 241 known high-quality abc triples;
+* a counterexample with two cubes yields a second, auxiliary abc triple of quality above `1.999999991`;
+* hence "every coprime sum of quality above `105/71` has `c ≤ 16384 · rad(abc)^(5/4)`" would imply Beal.
+
+That last hypothesis is an explicit form of abc far stronger than anything proved or announced. Alpöge's announced constant is a triple tower.
+
+## 8. Lean files
 
 | File | Contents |
 |---|---|
@@ -95,6 +123,7 @@ Status (10 Dec 2026): the November 20 Riemann Hypothesis proof was released with
 | `AbcBeale/Finiteness.lean` | explicit bound `C^z ≤ K^144`, real-to-ℕ abc, finiteness theorems, Alpöge bound |
 | `AbcBeale/Uniform.lean` | uniform-exponent theorem, `c < rad²` ⇒ Beal for `x,y,z ≥ 6`, Reyssat refutation of `λ = 13/8` |
 | `AbcBeale/Barriers.lean` | abc is blind to finite sets; `(ABC → Beal) ↔ Beal` under ABC |
+| `AbcBeale/Polynomial.lean` | Beal for polynomials from Mason–Stothers; no polynomial families; characteristic-`p` counterexample |
 | `scripts/Axioms.lean` | `#print axioms` for the main theorems (CI fails if `sorryAx` appears) |
 
 Build locally:
@@ -114,7 +143,8 @@ Lean `v4.36.0`, Mathlib `v4.36.0`. GitHub Actions builds every push.
 * P. Mihăilescu, *Primary cyclotomic units and a proof of Catalan's conjecture*, J. reine angew. Math. 572 (2004).
 * A. Granville, T. J. Tucker, *It's as easy as abc*, Notices AMS 49 (2002).
 * L. Alpöge, announcement and `statements_only` archive (7 Dec 2026); description of the 41 files by M. Rubinstein: <https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/>.
-* Mathlib: `fermatLastTheoremThree` (FLT for exponent 3).
+* Mathlib: `fermatLastTheoremThree` (FLT for exponent 3); `Polynomial.abc` and `Polynomial.flt_catalan` (J. Baek, S. Lee).
+* N. D. Elkies, *ABC implies Mordell*, IMRN 1991, no. 7.
 
 ---
 
