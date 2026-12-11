@@ -26,7 +26,7 @@
 \begin{document}
 
 \begin{abstract}
-Beal's conjecture asserts that $A^x+B^y=C^z$ has no solutions in coprime positive integers with $x,y,z\ge 3$. It is well known that the abc conjecture implies there are at most finitely many. We make this quantitative and locate exactly what is missing for the full implication. If $c\le K\rad(abc)^{13/12}$ for all coprime $a+b=c$, every counterexample has $C^z\le K^{144}$; under the explicit constants in a recently announced, not yet verified, statement of abc this becomes an explicit bound, a tower of three exponentials. A uniform inequality $c<\rad(abc)^2$ would settle every signature with $1/x+1/y+1/z\le 1/2$, but no uniform exponent $\le 13/8$ is true. Using published classifications of small signatures and an exhaustive search over $5.7\times10^{9}$ base pairs, every counterexample satisfies $C^z>2^{14}\rad(ABC)^{5/4}$, and a counterexample with two cube terms yields a second abc triple of quality above $1.999999991$. We observe that abc is unchanged when any finite set of triples is exempted, so a proof of the full implication must use the arithmetic of a counterexample beyond its own abc triple, and we record that the polynomial analogue holds outright by the Mason--Stothers theorem. The core arguments are formalized in Lean~4 with Mathlib.
+Beal's conjecture asserts that $A^x+B^y=C^z$ has no solutions in coprime positive integers with $x,y,z\ge 3$. It is well known that the abc conjecture implies there are at most finitely many. We make this quantitative and locate exactly what is missing for the full implication. If $c\le K\rad(abc)^{13/12}$ for all coprime $a+b=c$, every counterexample has $C^z\le K^{144}$; under the explicit constants in a recently announced, not yet verified, statement of abc this becomes an explicit bound, a tower of three exponentials. A uniform inequality $c<\rad(abc)^2$ would settle every signature with $1/x+1/y+1/z\le 1/2$, but no uniform exponent $\le 13/8$ is true. Using published classifications of small signatures and an exhaustive search over $6\times10^{9}$ base pairs, every counterexample satisfies $C^z>24000\rad(ABC)^{5/4}$. A counterexample in which two terms are cubes satisfies $C^z>3^{10^{18}}$, by a descent in the Eisenstein integers, and yields a second abc triple of quality above $1.999999991$; consequently $c\le K\rad(abc)^{5/4}$ with any $K\le3^{7\times10^{17}}$ would exclude this family. We observe that abc is unchanged when any finite set of triples is exempted, so a proof of the full implication must use the arithmetic of a counterexample beyond its own abc triple, and we record that the polynomial analogue holds outright by the Mason--Stothers theorem. The core arguments are formalized in Lean~4 with Mathlib.
 \end{abstract}
 
 \maketitle
@@ -45,12 +45,12 @@ The purpose of this note is to make precise what abc gives for Beal, what it doe
 \begin{enumerate}
 \item an explicit bound $C^z\le K^{144}$ in terms of the abc constant at exponent $13/12$ (Theorem~\ref{thm:bound});
 \item the effect of a uniform exponent $c<\rad(abc)^\lambda$, and the fact that no such inequality with $\lambda\le 13/8$ holds (Section~\ref{sec:uniform});
-\item a necessary condition $C^z>2^{14}\rad(ABC)^{5/4}$, proved from published classifications and an exhaustive computation (Section~\ref{sec:numerical});
-\item an auxiliary abc triple of quality near $2$ attached to any counterexample with two cubes (Section~\ref{sec:cubes});
+\item a necessary condition $C^z>24000\rad(ABC)^{5/4}$, proved from published classifications, a weighted radical estimate and an exhaustive computation (Section~\ref{sec:numerical});
+\item for a counterexample with two cubes, the lower bound $C^z>3^{2n^2-4n}$ from an Eisenstein descent, and an auxiliary abc triple of quality near $2$ (Section~\ref{sec:cubes});
 \item the insensitivity of abc to finite sets, and what it implies about possible proofs (Section~\ref{sec:missing});
-\item the polynomial analogue, which holds outright (Section~\ref{sec:poly}).
+\item the polynomial analogue, which holds outright, also for families whose values are powers only away from finitely many primes (Section~\ref{sec:poly}).
 \end{enumerate}
-Sections~\ref{sec:setup}--\ref{sec:explicit}, Proposition~\ref{prop:insensitive} and Theorem~\ref{thm:poly} are formalized in Lean~4 (Section~\ref{sec:lean}).
+Section~\ref{sec:conclusion} sorts the results by what they assume. Sections~\ref{sec:setup}--\ref{sec:explicit}, Proposition~\ref{prop:insensitive} and Theorem~\ref{thm:poly} are formalized in Lean~4 (Section~\ref{sec:lean}).
 
 \section{The radical estimate}\label{sec:setup}
 
@@ -179,16 +179,37 @@ Published classifications exclude primitive solutions with all bases at least $2
 Odd exponents allow a term to move across the equation with a change of sign, so signed classifications cover every arrangement. For $(3,4,7)$, a fourth power is the square of a square, and the nonzero primitive solutions of $x^2+y^3=z^7$ have $|x|\in\{1,3,71,2213459,15312283,21063928\}$ \cite[Thm.~1.1]{PSS}. None of these is a square at least $4$. For $(4,4,5)$ both $X^2+Y^4=Z^5$ and $X^2-Y^4=Z^5$ are needed, and Bruin's classification leaves no admissible solution \cite{Bruin}. The bound $71/105$ is a finite check: with $i=j=3$, exceeding it forces $k<105$; with $(i,j)=(3,4)$ it forces $k\in\{4,5,7\}$; with $(3,5)$ it forces $k=5$; with $(4,4)$ it forces $k\in\{4,5\}$. All other pairs are already below. The last assertion follows from Lemma~\ref{lem:rad}.
 \end{proof}
 
+Write $D=ijk$, $S=ij+jk+ki$ and $d=4D-5S$. By Proposition~\ref{prop:solved}, $S/D=s\le71/105<4/5$, so $d\ge13D/21>0$.
+
+\begin{lemma}\label{lem:weighted}
+For the reduced exponents of a primitive Beal solution,
+\[
+R^{D}\le H^{S}\,\frac{k^{ik}\,j^{ij}}{(j+k)^{i(j+k)}}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let the two summands be $tH$ and $(1-t)H$ with $0<t<1$, with reduced exponents $p$ and $q$, and let $r$ be the exponent of the sum. By Lemma~\ref{lem:coprime},
+\[
+R\le ABC=(tH)^{1/p}\bigl((1-t)H\bigr)^{1/q}H^{1/r}=H^{S/D}\,t^{1/p}(1-t)^{1/q}.
+\]
+Interchanging the summands if necessary, $p\le q$; then $p\le j$ and $q\le k$, and since $0<t<1$ we get $t^{1/p}(1-t)^{1/q}\le t^{1/j}(1-t)^{1/k}$. The maximum of the right side over $0<t<1$ is attained at $t=k/(j+k)$. Raising to the power $D$ gives the claim.
+\end{proof}
+
 \begin{theorem}\label{thm:numerical}
-Every primitive Beal solution satisfies $C^z>2^{14}\rad(ABC)^{5/4}$.
+Every primitive Beal solution satisfies $C^z>24000\rad(ABC)^{5/4}$.
 \end{theorem}
 
 \begin{proof}
-Suppose $H\le2^{14}R^{5/4}$. Using the reduced triple and $R<H^s$ from Lemma~\ref{lem:rad}, we get $H^{1-5s/4}<2^{14}$. By Proposition~\ref{prop:solved}, $s\le71/105<4/5$, so $d=4ijk-5(ij+jk+ki)>0$ and $H<2^{56ijk/d}$. Since $H\ge2^k$, only triples with $kd<56ijk$ remain; all have $k<91$. For each of the $142$ remaining triples, enumerate all bases $m,n\ge2$ with $m^j,n^k\le L=2^{\lceil56ijk/d\rceil}$, and test whether $m^j+n^k$ or $|m^j-n^k|$ is an exact $i$-th power. This covers every arrangement of terms. Residues modulo a fixed composite modulus discard most pairs before the exact test. Over $5{,}681{,}622{,}614$ ordered base pairs there are $80$ exact power equalities and none with $\gcd(m,n)=1$. The search was carried out by two independent implementations (Python and C++) \cite{Repos}, and the C++ implementation was re-run for this note, taking $47$ seconds on one core.
+Put $K=24000$ and suppose $H\le KR^{5/4}$. Raising to the power $4D$ and applying Lemma~\ref{lem:weighted},
+\begin{equation}\label{eq:weighted}
+(j+k)^{5i(j+k)}\,H^{d}\le K^{4D}\,k^{5ik}\,j^{5ij}.
+\end{equation}
+The fraction in Lemma~\ref{lem:weighted} is less than $1$ and $K<2^{15}$, so $H^d<2^{60D}$. Since $H\ge2^k$, only triples with $kd<60D$ remain, and $d\ge13D/21$ gives $k\le96$. For each remaining triple let $L$ be the largest integer satisfying \eqref{eq:weighted} with $H$ replaced by $L$, computed exactly in integer arithmetic, so that $H\le L$. Enumerate all bases $m,n\ge2$ with $m^j,n^k\le L$, and test whether $m^j+n^k$ or $|m^j-n^k|$ is an exact $i$-th power in $[2^i,L]$. This covers every arrangement of terms. A residue test discards most pairs before the exact integer root test. There are $151$ triples with $L\ge2^k$, containing $5{,}956{,}975{,}368$ ordered base pairs; the search finds $82$ exact power equalities and none with $\gcd(m,n)=1$. The program \cite{abcBeale} also recovers the primitive identity $7^3-3^5=10^2$ as a positive control, and runs in about $70$ seconds on one core. Searches in the companion repositories, by independent implementations, give the same conclusion with the constants $2^{14}$ and $23200$ \cite{Repos}.
 \end{proof}
 
 \begin{remark}\label{rem:sufficient}
-Combining Proposition~\ref{prop:solved} with Theorem~\ref{thm:numerical}: \emph{if every coprime triple with $c>\rad(abc)^{105/71}$ satisfies $c\le2^{14}\rad(abc)^{5/4}$, then Beal's conjecture holds.} Among the $241$ triples of de~Smit's table of high-quality triples \cite{deSmit}, $21$ satisfy $c>\rad(abc)^{105/71}$, and the largest value of $c/\rad(abc)^{5/4}$ among them lies between $12726$ and $12727$, at
+Combining Proposition~\ref{prop:solved} with Theorem~\ref{thm:numerical}: \emph{if every coprime triple with $c>\rad(abc)^{105/71}$ satisfies $c\le24000\rad(abc)^{5/4}$, then Beal's conjecture holds.} Among the $241$ triples of de~Smit's table of high-quality triples \cite{deSmit}, $21$ satisfy $c>\rad(abc)^{105/71}$, and the largest value of $c/\rad(abc)^{5/4}$ among them lies between $12726$ and $12727$, at
 \[
 5^{22}\cdot79\cdot45949+3^2\cdot13^{18}\cdot61^3=2^{23}\cdot17^4\cdot251^2\cdot1733^3 .
 \]
@@ -220,15 +241,51 @@ and $W\ge7^n$. Now $\rad(U)\le\sigma<(h^2g^3W)^{1/(2n)}$, $\rad(V)\le3|D|/(gh)=\
 Finally $(2\sqrt3)^4=144<343=7^3$ gives $2\sqrt3<7^{3/4}\le W^{3/(4n)}$.
 \end{proof}
 
-\begin{corollary}
-If a primitive Beal solution has two terms that are cubes after reduction, it yields a coprime triple of quality greater than $1.999999991$.
+\begin{proposition}\label{prop:eisenstein}
+Under the hypotheses of Proposition~\ref{prop:cubes}, suppose in addition that $n\ge17$ is prime. Then $3\mid w$, and with $r=v_3(w)$ and $\tau$ as in the proof of Proposition~\ref{prop:cubes},
+\[
+\tau\ge\tfrac14\,3^{2nr-3},\qquad w>3^{(2n+1)r-5}\ge3^{2n-4},\qquad w^n>3^{2n^2-4n}.
+\]
+\end{proposition}
+
+\begin{proof}
+By Kraus \cite[Th\'eor\`eme 6.1]{Kraus}, as stated in \cite[Prop.~2.1(iii)]{CS}, every primitive solution with $|u|,|v|\ge2$ has $3\mid w$. Then $3\mid LQ$, and $Q\equiv L^2\pmod3$ gives $3\mid L$, so $g=3$: $3L=\sigma^n$ and $Q=3\tau^n$, with $3\mid\sigma$, $3\nmid\tau$ and $v_3(L)=nr-1$.
+
+Let $\omega=e^{2\pi i/3}$ and $\mathcal O=\Z[\omega]$, a principal ideal domain with unit group $\{\pm\omega^m\}$ of order $6$. Put $\lambda=1-\omega$; it is prime, $N(\lambda)=3$, $3=-\omega^2\lambda^2$, and $\mathcal O/\lambda\cong\mathbb F_3$. Let $\alpha=u+\omega v$ and $\bar\alpha=u+\omega^2v$. Then $\alpha\bar\alpha=Q$ and $L\alpha\bar\alpha=w^n$. Since $\alpha=L-\lambda v$, $v_\lambda(L)=2nr-2\ge2$ and $3\nmid v$ (as $3\mid u+v$ and $\gcd(u,v)=1$), we have $v_\lambda(\alpha)=v_\lambda(\bar\alpha)=1$. The pairwise differences of $L,\alpha,\bar\alpha$ are units times $\lambda v$, so a prime $\pi\ne\lambda$ dividing two of them divides $v$ and hence $u$, contradicting $\gcd(u,v)=1$. Comparing factorizations, $\alpha=\varepsilon\lambda\xi^n$ with $\varepsilon$ a unit and $\lambda\nmid\xi$. Because $\gcd(n,6)=1$, every unit is an $n$-th power, so $\alpha=\lambda X^n$ with $\lambda\nmid X$, and similarly $\omega\bar\alpha=\lambda Y^n$ with $\lambda\nmid Y$. Taking norms, $N(X)=N(Y)=\tau$.
+
+The identity $\alpha+\omega\bar\alpha+\omega^2L=0$ gives
+\[
+X^n+Y^n=-\omega^2L/\lambda,
+\]
+which is nonzero with $v_\lambda=2nr-3\ge1$. In $\mathbb F_3$ we have $x^n=x$ for odd $n$, so $X+Y\equiv0\pmod\lambda$. Write $X^n+Y^n=(X+Y)\Phi$ with $\Phi=\sum_{m=0}^{n-1}X^{n-1-m}(-Y)^m\equiv nX^{n-1}\pmod\lambda$. Since $3\nmid n$ and $\lambda\nmid X$, $\lambda\nmid\Phi$, so $v_\lambda(X+Y)=2nr-3$. Hence
+\[
+3^{2nr-3}\le N(X+Y)=|X+Y|^2\le(|X|+|Y|)^2=4\tau.
+\]
+Finally $w=\sigma\tau\ge3^r\cdot3^{2nr-3}/4>3^{(2n+1)r-5}$, and $r\ge1$.
+\end{proof}
+
+The argument is the analogue, for $x^3+y^3=z^n$, of the classical lower bounds for hypothetical solutions of Fermat's equation obtained from Barlow--Abel-type relations \cite{Ribenboim}. We have not found Proposition~\ref{prop:eisenstein} stated in the literature.
+
+For the next statement, let $K^*=\sup c/\rad(abc)^{5/4}$ over all coprime triples. It is finite if abc holds, and $c\le K\rad(abc)^{5/4}$ for all coprime triples exactly when $K\ge K^*$.
+
+\begin{corollary}\label{cor:cubes}
+Suppose a primitive Beal solution has two terms that are cubes after reduction, and let $n$ be the reduced exponent of the third term. Then:
+\begin{enumerate}
+\item[(a)] $n>10^9$ is prime and $C^z>3^{2n^2-4n}>3^{10^{18}}$;
+\item[(b)] the triple of Proposition~\ref{prop:cubes} has quality greater than $1.999999991$ and height $W>3^{n(2n-5)}$;
+\item[(c)] $K^*>3^{7\times10^{17}}$. Thus $c\le K\rad(abc)^{5/4}$ for all coprime triples, with any $K\le3^{7\times10^{17}}$, rules out such solutions.
+\end{enumerate}
 \end{corollary}
 
 \begin{proof}
-After moving a cube across the equation if necessary, the solution has the form of Proposition~\ref{prop:cubes} with $|u|,|v|\ge2$ by Lemma~\ref{lem:units}, and $n>10^9$ by \cite[Thm.~1.1]{BBF}. Then $4n/(2n+9)=2-18/(2n+9)>1.999999991$.
+After moving a cube across the equation if necessary, the solution has the form of Proposition~\ref{prop:cubes}, with $|u|,|v|\ge2$ by Lemma~\ref{lem:units} and $w^n$ one of the three original terms, so $H\ge w^n$. By \cite[Thm.~1.1]{BBF}, $n>10^9$; since $n$ is a reduced exponent, it is prime. Part (a) follows from Proposition~\ref{prop:eisenstein}. For (b), the quality is $>4n/(2n+9)=2-18/(2n+9)>1.999999991$, and $W\ge\tau^n>3^{n(2n-5)}$ because $\tau\ge3^{2n-3}/4>3^{2n-5}$. For (c), Proposition~\ref{prop:cubes} gives
+\[
+K^*\ge\frac{W}{\rad(UVW)^{5/4}}>W^{3/8-45/(16n)}>3^{(2n-5)(3n/8-45/16)},
+\]
+and the last exponent is increasing in $n$ and exceeds $7\times10^{17}$ at $n=10^9$.
 \end{proof}
 
-For comparison, Lemma~\ref{lem:rad} guarantees the original triple of such a solution a quality of only about $3/2$, since there $s=2/3+1/n$. The analogous construction for $u^5+v^5=w^n$, based on the identity $L^4+4Q=5(u^2+v^2)^2$ with $L=u+v$ and $Q=(u^5+v^5)/(u+v)$, gives quality above $8n/(4n+15)$. This is always smaller than the bound $5n/(2n+5)$ that Lemma~\ref{lem:rad} already gives for the original triple, so it adds nothing.
+For comparison, Lemma~\ref{lem:rad} guarantees the original triple of a two-cube solution a quality of only about $3/2$, since there $s=2/3+1/n$. The analogous construction for $u^5+v^5=w^n$, based on the identity $L^4+4Q=5(u^2+v^2)^2$ with $L=u+v$ and $Q=(u^5+v^5)/(u+v)$, gives quality above $8n/(4n+15)$. This is always smaller than the bound $5n/(2n+5)$ that Lemma~\ref{lem:rad} already gives for the original triple, so it adds nothing.
 
 \section{What a proof of the implication would need}\label{sec:missing}
 
@@ -243,7 +300,7 @@ Given constants valid outside $F$, replace $K_\varepsilon$ by $\max(K_\varepsilo
 By Theorem~\ref{thm:bound}, abc leaves at most a finite set of possible counterexamples. Proposition~\ref{prop:insensitive} shows that an argument which applies abc only to the triples of the counterexamples themselves, or to finitely many triples derived from each, can never exclude that set. This is a limitation of a proof strategy, not an independence result: the implication may well be provable. If abc is true, however, the statement ``abc implies Beal'' has the same truth value as Beal's conjecture, so once abc is proved a proof of the implication is a proof of Beal. A proof must supply at least one of the following.
 
 \begin{enumerate}
-\item \emph{An amplification.} From one primitive solution, produce infinitely many coprime triples of quality at least $1+\delta$ for a fixed $\delta>0$; abc forbids this. No such construction is known. Within one signature it is impossible, since for $s<1$ there are only finitely many primitive solutions, unconditionally \cite{DG}. Polynomial families of solutions do not exist (Theorem~\ref{thm:poly}). Belyi maps, as in Elkies' derivation of Mordell from abc \cite{Elkies}, attach one triple to a rational point for each map, with main-term quality $1+(2g-2)/(d+2-2g)$ for a map of degree $d$ on a curve of genus $g$; this tends to $1$ as $d$ grows. The exponential lifts $a^\ell+bF_\ell=c^\ell$, with $F_\ell=(c^\ell-a^\ell)/(c-a)$, introduce only new primes, and nothing forces $F_\ell$ to be powerful \cite{Repos}.
+\item \emph{An amplification.} From one primitive solution, produce infinitely many coprime triples of quality at least $1+\delta$ for a fixed $\delta>0$; abc forbids this. No such construction is known. Within one signature it is impossible, since for $s<1$ there are only finitely many primitive solutions, unconditionally \cite{DG}. Polynomial families of solutions do not exist, even in the weak sense of Corollary~\ref{cor:rigid}. Belyi maps, as in Elkies' derivation of Mordell from abc \cite{Elkies}, attach one triple to a rational point for each map, with main-term quality $1+(2g-2)/(d+2-2g)$ for a map of degree $d$ on a curve of genus $g$; this tends to $1$ as $d$ grows. The exponential lifts $a^\ell+bF_\ell=c^\ell$, with $F_\ell=(c^\ell-a^\ell)/(c-a)$, introduce only new primes, and nothing forces $F_\ell$ to be powerful \cite{Repos}.
 \item \emph{A usable explicit constant}, combined with a classification of the solutions below the resulting bound. The only explicit constants available are those of Section~\ref{sec:explicit}.
 \item \emph{A direct proof} of Beal's conjecture below the bound of Theorem~\ref{thm:bound}, for instance by the modular method signature by signature.
 \end{enumerate}
@@ -264,7 +321,33 @@ In characteristic $0$: if the derivatives of $a^x,b^y,c^z$ all vanish, the polyn
 In characteristic $p\ge3$, $X^p+1^y=(X+1)^p$ is a coprime non-constant solution with exponents $(p,y,p)$. So the hypothesis on the characteristic cannot be dropped.
 \end{example}
 
+Theorem~\ref{thm:poly} also excludes polynomial families whose values are only required to be powers away from finitely many primes.
+
+\begin{lemma}\label{lem:rigid}
+Let $f\in\Z[t]$ be nonzero, $e\ge2$, and $S$ a finite set of primes. Suppose that for all sufficiently large integers $t$ with $f(t)\ne0$, every prime $p\notin S$ satisfies $e\mid v_p(f(t))$. Then $f=c\,g^e$ with $c\in\Q$ and $g\in\Q[t]$.
+\end{lemma}
+
+\begin{proof}
+Write $f=c\prod_j g_j^{m_j}$ with $c\in\Z$ and distinct primitive irreducible nonconstant $g_j\in\Z[t]$, and suppose $e\nmid m_1$. Let $E$ be the finite set consisting of $S$ and the primes dividing $c$, the leading coefficient and discriminant of $g_1$, and the resultants $\operatorname{Res}(g_1,g_l)$ for $l\ne1$, which are nonzero. By Schur's theorem \cite{Schur}, infinitely many primes divide nonzero values of $g_1$; choose such a prime $p\notin E$ and $t_0$ with $p\mid g_1(t_0)$. Since $p$ does not divide the discriminant, $t_0$ is a simple root modulo $p$, so $g_1(t_0+ph)\equiv g_1(t_0)+ph\,g_1'(t_0)\pmod{p^2}$ vanishes modulo $p^2$ for exactly one residue $h$ modulo $p$; fix another $h$. For every $t\equiv t_0+ph\pmod{p^2}$ we get $v_p(g_1(t))=1$, and $v_p(g_l(t))=0$ for $l\ne1$, since a common root of $g_1$ and $g_l$ modulo $p$ would make $p$ divide their resultant. Hence $v_p(f(t))=m_1$, which is not divisible by $e$, for arbitrarily large $t$ with $f(t)\ne0$.
+\end{proof}
+
+\begin{corollary}\label{cor:rigid}
+Let $F,G,H\in\Z[t]$ be nonzero and pairwise coprime in $\Q[t]$, not all constant, with $F+G=H$. Let $x,y,z\ge3$ and let $S$ be a finite set of primes. Then it is not the case that for all sufficiently large integers $t$, every prime $p\notin S$ satisfies $x\mid v_p(F(t))$, $y\mid v_p(G(t))$ and $z\mid v_p(H(t))$.
+\end{corollary}
+
+\begin{proof}
+Otherwise Lemma~\ref{lem:rigid} gives $F=c_1U^x$, $G=c_2V^y$ and $H=c_3W^z$ in $\Q[t]$. Let $N=\max(\deg F,\deg G,\deg H)\ge1$. Since $F,G,H$ are pairwise coprime and not all constant, Mason--Stothers gives
+\[
+N\le\deg\rad(FGH)-1\le\deg U+\deg V+\deg W-1\le N\Bigl(\frac1x+\frac1y+\frac1z\Bigr)-1\le N-1,
+\]
+a contradiction.
+\end{proof}
+
 The comparison isolates the obstruction over $\Z$. There, the argument of Theorem~\ref{thm:bound} ends with $H\le K_\varepsilon R^{1+\varepsilon}$. The $\varepsilon$ is harmless, since $s\le11/12$ leaves room. If $c\le\rad(abc)^{1+\varepsilon}$ held with constant $1$ for some $\varepsilon<1/11$, the integer argument would be complete, exactly as for polynomials. Proposition~\ref{prop:reyssat} shows that it does not. The unknown constant is the entire difficulty.
+
+\section{Conclusion}\label{sec:conclusion}
+
+The results fall into three groups. \emph{Unconditional}, given the cited classifications and the computation: Propositions~\ref{prop:reyssat}, \ref{prop:solved}, \ref{prop:cubes}, \ref{prop:eisenstein} and~\ref{prop:insensitive}, Theorem~\ref{thm:numerical}, Corollary~\ref{cor:cubes}(a),(b), and Section~\ref{sec:poly}. \emph{Conditional on ordinary abc}: Theorem~\ref{thm:bound} and the finiteness in Corollary~\ref{cor:finite}. \emph{Conditional on stronger, numerical forms of abc}: Theorem~\ref{thm:uniform} and Corollary~\ref{cor:radsq}, Corollary~\ref{cor:alpoge}, Remark~\ref{rem:sufficient} and Corollary~\ref{cor:cubes}(c). None of these closes the gap between finitely many counterexamples and none. Ordinary abc bounds every counterexample but supplies no numerical constant, and the constant that would suffice, in Remark~\ref{rem:sufficient}, is $24000$ at exponent $5/4$, compared with the tower of exponentials in Section~\ref{sec:explicit}. Section~\ref{sec:missing} describes what a proof would have to add. That such additions are not available by the methods considered here does not show that the implication is unprovable.
 
 \section{Formalization}\label{sec:lean}
 
@@ -290,10 +373,10 @@ Example~\ref{ex:charp} & \lean{polynomial\_beal\_fails\_in\_char\_p}\\
 \end{center}
 \medskip
 
-Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-tuples assumes $A,B\ge2$), the classifications in Proposition~\ref{prop:solved}, the computation in Theorem~\ref{thm:numerical}, and Proposition~\ref{prop:cubes}. In \lean{bound\_of\_ABCAlpoge}, inequality \eqref{eq:alpoge} is transcribed from published descriptions of Alp\"oge's statement \cite{Rubinstein}, not imported from his files.
+Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-tuples assumes $A,B\ge2$), the classifications in Proposition~\ref{prop:solved}, Lemma~\ref{lem:weighted} and the computation in Theorem~\ref{thm:numerical}, Section~\ref{sec:cubes}, and Lemma~\ref{lem:rigid} with Corollary~\ref{cor:rigid}. In \lean{bound\_of\_ABCAlpoge}, inequality \eqref{eq:alpoge} is transcribed from published descriptions of Alp\"oge's statement \cite{Rubinstein}, not imported from his files.
 
 \subsection*{Acknowledgments and use of AI}
-[\emph{Author to edit.}] The arguments, computations and Lean formalization in this note were developed with substantial assistance from AI systems, including Anthropic's Claude. The author has checked the results and takes responsibility for the content.
+The arguments, computations and Lean formalization in this note were developed with substantial assistance from AI systems, namely Anthropic's Claude and OpenAI's ChatGPT, working in the repositories \cite{abcBeale,Repos}. Each result was checked independently of the system that proposed it, and every computation was re-run. The author takes responsibility for the content.
 
 \begin{thebibliography}{99}
 \raggedright
@@ -303,6 +386,8 @@ Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-
 \bibitem{BBF} M.~A. Bennett, C.~Bruni and N.~Freitas, \emph{Sums of two cubes as twisted perfect powers, revisited}, Algebra Number Theory \textbf{12} (2018), 959--999.
 
 \bibitem{Bruin} N.~Bruin, \emph{Chabauty methods using elliptic curves}, J. Reine Angew. Math. \textbf{562} (2003), 27--49.
+
+\bibitem{CS} I.~Chen and S.~Siksek, \emph{Perfect powers expressible as sums of two cubes}, J. Algebra \textbf{322} (2009), 638--656.
 
 \bibitem{Cohen} H.~Cohen, \emph{Number Theory, Vol.~II: Analytic and Modern Tools}, Grad. Texts in Math. \textbf{240}, Springer, 2007.
 
@@ -316,6 +401,8 @@ Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-
 
 \bibitem{GT} A.~Granville and T.~J. Tucker, \emph{It's as easy as abc}, Notices Amer. Math. Soc. \textbf{49} (2002), 1224--1231.
 
+\bibitem{Kraus} A.~Kraus, \emph{Sur l'\'equation $a^3+b^3=c^p$}, Experiment. Math. \textbf{7} (1998), 1--13.
+
 \bibitem{Mason} R.~C. Mason, \emph{Diophantine Equations over Function Fields}, London Math. Soc. Lecture Note Ser. \textbf{96}, Cambridge Univ. Press, 1984.
 
 \bibitem{Mathlib} The Mathlib Community, \emph{Mathlib}, in particular \texttt{Polynomial.abc} and \texttt{Polynomial.flt\_catalan} by J.~Baek and S.~Lee.
@@ -324,15 +411,19 @@ Not formalized: Mih\u{a}ilescu's theorem (the Lean finiteness statement for $6$-
 
 \bibitem{Mihailescu} P.~Mih\u{a}ilescu, \emph{Primary cyclotomic units and a proof of Catalan's conjecture}, J. Reine Angew. Math. \textbf{572} (2004), 167--195.
 
-\bibitem{abcBeale} B.~A. Myers, \texttt{abcBeale}: Lean formalization, \url{https://github.com/PrototypeVersions/abcBeale}.
+\bibitem{abcBeale} B.~A. Myers, \texttt{abcBeale}: Lean formalization and search program, \url{https://github.com/PrototypeVersions/abcBeale}.
 
-\bibitem{Repos} B.~A. Myers, companion repositories \texttt{abc\_Beale} and \texttt{abc\_\_Beale} (computations and catalogue checks), \url{https://github.com/PrototypeVersions}.
+\bibitem{Repos} B.~A. Myers, companion repositories \texttt{abc\_Beale}, \texttt{abc\_\_Beale}, \texttt{abc\_BealeChat} and \texttt{abc\_BealeChat2} (computations, catalogue checks and exploratory notes), \url{https://github.com/PrototypeVersions}.
 
 \bibitem{Poonen} B.~Poonen, \emph{Some Diophantine equations of the form $x^n+y^n=z^m$}, Acta Arith. \textbf{86} (1998), 193--205.
 
 \bibitem{PSS} B.~Poonen, E.~F. Schaefer and M.~Stoll, \emph{Twists of $X(7)$ and primitive solutions to $x^2+y^3=z^7$}, Duke Math. J. \textbf{137} (2007), 103--158.
 
+\bibitem{Ribenboim} P.~Ribenboim, \emph{Fermat's Last Theorem for Amateurs}, Springer, New York, 1999.
+
 \bibitem{Rubinstein} M.~Rubinstein, \emph{Alp\"oge's 41 statements}, \url{https://www.math.uwaterloo.ca/~mrubinst/alpoge_41_statements/}.
+
+\bibitem{Schur} I.~Schur, \emph{\"Uber die Existenz unendlich vieler Primzahlen in einigen speziellen arithmetischen Progressionen}, S.-B. Berlin. Math. Ges. \textbf{11} (1912), 40--50.
 
 \bibitem{SS} S.~Siksek and M.~Stoll, \emph{Partial descent on hyperelliptic curves and the generalized Fermat equation $x^3+y^4+z^5=0$}, Bull. London Math. Soc. \textbf{44} (2012), 151--166.
 
